@@ -58,8 +58,12 @@
   .cabecera { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
   .marca { position: relative; margin: 0; padding-bottom: 7px; font-size: 27px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; }
   .marca::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px dashed var(--hilo); }
-  .mes { color: var(--muted); font-size: 14px; }
-  .mes::first-letter { text-transform: uppercase; }
+  .selector-mes { display: flex; align-items: center; }
+  .selector-mes.oculto { display: none; }
+  .selector-mes .mes { min-width: 116px; text-align: center; color: var(--muted); font-size: 14px; }
+  .selector-mes .mes::first-letter { text-transform: uppercase; }
+  .flecha { width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--text); font-size: 24px; line-height: 1; }
+  .flecha:disabled { opacity: 0.3; cursor: default; }
 
   /* El bolsillo (saldo del mes) */
   .bolsillo { position: relative; aspect-ratio: 300 / 220; }
@@ -73,6 +77,7 @@
   .bolsillo .saldo-label, .bolsillo .et { color: #C4CDA5; }
   .bolsillo .fila { display: flex; justify-content: center; gap: 36px; }
   .bolsillo .et { display: block; font-size: 13px; }
+  .bolsillo .arrastre { font-size: 13px; color: #C4CDA5; }
   .bolsillo .ing { color: #CBED8F; font-weight: 700; }
   .bolsillo .gas { color: #FDB996; font-weight: 700; }
 
@@ -149,7 +154,11 @@
 <main>
   <header class="cabecera">
     <h1 class="marca">bolsillo</h1>
-    <div class="mes" id="mes"></div>
+    <div class="selector-mes" role="group" aria-label="Mes que estás viendo">
+      <button type="button" class="flecha" id="mes-ant" aria-label="Mes anterior">‹</button>
+      <div class="mes" id="mes" aria-live="polite"></div>
+      <button type="button" class="flecha" id="mes-sig" aria-label="Mes siguiente">›</button>
+    </div>
   </header>
 
   <div id="vista-inicio">
@@ -166,8 +175,9 @@
         <path class="hilo" d="M10 28H290"/>
       </svg>
       <div class="bolsillo-contenido">
-        <div class="saldo-label">Te queda este mes</div>
+        <div class="saldo-label" id="saldo-label">Te queda este mes</div>
         <div class="saldo" id="saldo">$0.00</div>
+        <div class="arrastre" id="arrastre" hidden></div>
         <div class="fila">
           <div><span class="et">Entró</span><span class="ing" id="total-ing">$0.00</span></div>
           <div><span class="et">Salió</span><span class="gas" id="total-gas">$0.00</span></div>
@@ -175,7 +185,7 @@
       </div>
     </section>
 
-    <section class="seccion">
+    <section class="seccion" id="seccion-nuevo">
       <h2>Nuevo movimiento</h2>
       <form id="form" autocomplete="off">
         <div class="tipo">
@@ -190,7 +200,7 @@
     </section>
 
     <section class="seccion">
-      <h2>Este mes</h2>
+      <h2 id="titulo-lista">Este mes</h2>
       <div id="lista"></div>
     </section>
 
@@ -269,31 +279,67 @@
     });
   }
 
-  function esDelMesActual(fechaISO) {
-    const f = new Date(fechaISO), h = new Date();
-    return f.getFullYear() === h.getFullYear() && f.getMonth() === h.getMonth();
-  }
+  /* Un mes se guarda como un solo número (año × 12 + mes) para poder sumar y restar meses fácil. */
+  const claveMes = fechaISO => { const f = new Date(fechaISO); return f.getFullYear() * 12 + f.getMonth(); };
+  const mesDeHoy = () => claveMes(new Date().toISOString());
+  let mesVista = mesDeHoy();
 
   function pintar() {
+    const actual = mesVista === mesDeHoy();
+    const fechaMes = new Date(Math.floor(mesVista / 12), mesVista % 12, 1);
+    const nombreMes = fechaMes.toLocaleDateString("es-MX", { month: "long" });
+    const sufijoAnio = fechaMes.getFullYear() !== new Date().getFullYear() ? " de " + fechaMes.getFullYear() : "";
+
+    // Se puede navegar desde el mes más antiguo con datos hasta el más reciente (o el actual).
+    const claves = movimientos.map(m => claveMes(m.fecha));
+    const primero = Math.min(mesDeHoy(), ...claves);
+    const ultimo = Math.max(mesDeHoy(), ...claves);
+    document.getElementById("mes").textContent =
+      fechaMes.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+    document.getElementById("mes-ant").disabled = mesVista <= primero;
+    document.getElementById("mes-sig").disabled = mesVista >= ultimo;
+
+    document.getElementById("saldo-label").textContent =
+      actual ? "Te queda este mes" : "Te quedó en " + nombreMes + sufijoAnio;
+    document.getElementById("titulo-lista").textContent =
+      actual ? "Este mes" : "Movimientos de " + nombreMes + sufijoAnio;
+    // Solo se agregan movimientos en el mes actual; los anteriores se consultan.
+    document.getElementById("seccion-nuevo").classList.toggle("oculto", !actual);
+
     const delMes = movimientos
-      .filter(m => esDelMesActual(m.fecha))
+      .filter(m => claveMes(m.fecha) === mesVista)
       .sort((a, b) => b.fecha.localeCompare(a.fecha));
 
     const ing = delMes.filter(m => m.tipo === "ingreso").reduce((s, m) => s + m.monto, 0);
     const gas = delMes.filter(m => m.tipo === "gasto").reduce((s, m) => s + m.monto, 0);
 
+    // El dinero que sobra (o falta) pasa al mes siguiente: el saldo suma todo lo de meses anteriores.
+    const centavos = n => Math.round(n * 100) / 100;
+    const antes = centavos(movimientos
+      .filter(m => claveMes(m.fecha) < mesVista)
+      .reduce((s, m) => s + (m.tipo === "ingreso" ? m.monto : -m.monto), 0));
+    const saldoFinal = centavos(antes + ing - gas);
+
     document.getElementById("total-ing").textContent = fmt.format(ing);
     document.getElementById("total-gas").textContent = fmt.format(gas);
     const saldo = document.getElementById("saldo");
-    saldo.textContent = fmt.format(ing - gas);
-    saldo.style.color = ing - gas < 0 ? "var(--sal-neg)" : "";
+    saldo.textContent = fmt.format(saldoFinal);
+    saldo.style.color = saldoFinal < 0 ? "var(--sal-neg)" : "";
+    // Cantidades muy largas se achican un poco para no salirse de la costura del bolsillo.
+    const largo = saldo.textContent.length;
+    saldo.style.fontSize = largo > 12 ? "clamp(24px, 8vw, 36px)" : largo > 10 ? "clamp(28px, 9.5vw, 44px)" : "";
+    const arrastre = document.getElementById("arrastre");
+    arrastre.hidden = antes === 0;
+    arrastre.textContent = (antes > 0 ? "Incluye " : "Arrastras ") + fmt.format(antes) + " de meses anteriores";
 
     const lista = document.getElementById("lista");
     lista.innerHTML = "";
     if (!delMes.length) {
       const v = document.createElement("div");
       v.className = "vacio";
-      v.textContent = "Todavía no anotas nada este mes. Empieza con tu primer gasto o ingreso.";
+      v.textContent = actual
+        ? "Todavía no anotas nada este mes. Empieza con tu primer gasto o ingreso."
+        : "No hay movimientos en " + nombreMes + sufijoAnio + ".";
       lista.appendChild(v);
       return;
     }
@@ -376,8 +422,9 @@
     pintar();
   });
 
-  document.getElementById("mes").textContent =
-    new Date().toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+  document.getElementById("mes-ant").addEventListener("click", () => { mesVista--; pintar(); });
+  document.getElementById("mes-sig").addEventListener("click", () => { mesVista++; pintar(); });
+
   /* ---------- Deudas ---------- */
   const CLAVE_DEUDAS = "bolsillo.deudas";
   let deudas = cargarDeudas();
@@ -512,6 +559,8 @@
       document.querySelectorAll("nav button").forEach(x => x.classList.toggle("activo", x === b));
       document.getElementById("vista-inicio").classList.toggle("oculto", b.dataset.vista !== "inicio");
       document.getElementById("vista-deudas").classList.toggle("oculto", b.dataset.vista !== "deudas");
+      // El selector de mes solo aplica a Inicio; las deudas no dependen del mes.
+      document.querySelector(".selector-mes").classList.toggle("oculto", b.dataset.vista !== "inicio");
     });
   });
 
