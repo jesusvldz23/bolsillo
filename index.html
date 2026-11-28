@@ -4,127 +4,225 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bolsillo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#1F2A44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bolsillo">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+
+  /* Bolsillo: mezclilla (denim), hilo amarillo y papel frío.
+     La única pieza "llamativa" es el bolsillo del saldo; todo lo demás se queda quieto. */
   :root {
-    --bg: #f5f6f8; --card: #ffffff; --text: #1c1e21; --muted: #6b7280;
-    --green: #16a34a; --red: #dc2626; --accent: #2563eb; --border: #e5e7eb;
+    --bg: #ECEEF2; --text: #172036; --muted: #5C6682; --line: #C8CEDC;
+    --campo: #E1E5EE; --hilo: #D9A400;
+    --ing: #17794B; --gas: #B83A2A; --on-color: #ffffff;
+    --btn-bg: #1F2A44; --btn-text: #F6F1DC;
+    --sal-neg: #FFA08C;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #111317; --card: #1b1e24; --text: #f1f3f5; --muted: #9ca3af; --border: #2a2e36; }
+    :root {
+      --bg: #0E1525; --text: #EEF0F6; --muted: #98A2BC; --line: #29334F;
+      --campo: #172038; --hilo: #F0BE2D;
+      --ing: #62D49B; --gas: #FF8F7A; --on-color: #0B1020;
+      --btn-bg: #F0BE2D; --btn-text: #16110A;
+    }
   }
+
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  main { max-width: 480px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 22px; margin: 4px 0 2px; }
-  .mes { color: var(--muted); font-size: 14px; text-transform: capitalize; margin-bottom: 16px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-  .saldo-label { color: var(--muted); font-size: 13px; }
-  .saldo { font-size: 34px; font-weight: 700; margin: 2px 0 12px; }
-  .fila { display: flex; gap: 12px; }
-  .fila > div { flex: 1; }
-  .ing { color: var(--green); font-weight: 600; }
-  .gas { color: var(--red); font-weight: 600; }
-  .tipo { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tipo button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 15px; }
-  .tipo button.activo.gasto { background: var(--red); border-color: var(--red); color: #fff; }
-  .tipo button.activo.ingreso { background: var(--green); border-color: var(--green); color: #fff; }
-  input, select { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; }
-  .agregar { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; }
-  h2 { font-size: 16px; margin: 0 0 10px; }
-  .mov { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
-  .mov:first-of-type { border-top: 0; }
-  .mov .info { flex: 1; min-width: 0; }
-  .mov .cat { font-size: 15px; }
-  .mov .nota { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mov .monto { font-weight: 600; }
-  .mov .borrar { background: none; border: 0; color: var(--muted); font-size: 18px; padding: 4px 8px; }
-  .vacio { color: var(--muted); font-size: 14px; text-align: center; padding: 12px 0; }
-  nav { display: flex; gap: 8px; margin-bottom: 16px; }
-  nav button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 15px; }
-  nav button.activo { background: var(--accent); border-color: var(--accent); color: #fff; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 20px calc(92px + env(safe-area-inset-bottom)); }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--hilo); outline-offset: 2px; }
   .oculto { display: none; }
-  .deuda { padding: 12px 0; border-top: 1px solid var(--border); }
-  .deuda:first-of-type { border-top: 0; }
-  .deuda-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .deuda-top .nombre { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; }
-  .deuda .nota { font-size: 13px; color: var(--muted); }
-  .barra { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
-  .barra > div { height: 100%; background: var(--green); }
-  .progreso { font-size: 13px; color: var(--muted); }
-  .abono { display: flex; gap: 8px; margin-top: 8px; }
-  .abono input { margin: 0; flex: 1; }
-  .abono button { padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 15px; }
-  .pagada { color: var(--green); font-weight: 600; }
-  .borrar { background: none; border: 0; color: var(--muted); font-size: 18px; padding: 4px 8px; }
+
+  /* Cabecera */
+  .cabecera { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+  .marca { position: relative; margin: 0; padding-bottom: 7px; font-size: 27px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; }
+  .marca::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px dashed var(--hilo); }
+  .mes { color: var(--muted); font-size: 14px; }
+  .mes::first-letter { text-transform: uppercase; }
+
+  /* El bolsillo (saldo del mes) */
+  .bolsillo { position: relative; aspect-ratio: 300 / 220; }
+  .bolsillo-forma { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hilo { fill: none; stroke: #F0BE2D; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+  .bolsillo-contenido {
+    position: absolute; left: 9%; right: 9%; top: 17%; bottom: 26%;
+    display: flex; flex-direction: column; justify-content: space-between; color: #F4F1E6;
+  }
+  .bolsillo .saldo-label, .bolsillo .et { color: #BAC4DF; }
+  .bolsillo .fila { display: flex; gap: 28px; }
+  .bolsillo .et { display: block; font-size: 13px; }
+  .bolsillo .ing { color: #8EE0B0; font-weight: 700; }
+  .bolsillo .gas { color: #FFA08C; font-weight: 700; }
+
+  .saldo-label { color: var(--muted); font-size: 14px; }
+  .saldo { margin: 0; font-size: clamp(36px, 12vw, 56px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .ing { color: var(--ing); font-weight: 600; }
+  .gas { color: var(--gas); font-weight: 600; }
+  .resumen-deuda { padding: 4px 0 2px; }
+  .resumen-deuda .saldo { margin-top: 6px; }
+
+  /* Secciones separadas por una costura */
+  .seccion { margin-top: 24px; padding-top: 24px; border-top: 2px dashed var(--line); }
+  h2 { margin: 0 0 14px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* Formularios */
+  input, select {
+    width: 100%; margin: 0 0 10px; padding: 13px 14px;
+    border: 0; border-bottom: 2px solid var(--line); border-radius: 10px 10px 4px 4px;
+    background: var(--campo); color: var(--text); font: inherit; font-size: 16px;
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  input:focus-visible, select:focus-visible { outline: none; border-bottom-color: var(--hilo); box-shadow: 0 2px 0 var(--hilo); }
+  .tipo { display: flex; margin-bottom: 12px; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .tipo button { flex: 1; padding: 11px; border: 0; background: transparent; color: var(--text); font-weight: 600; }
+  .tipo button.activo.gasto { background: var(--gas); color: var(--on-color); }
+  .tipo button.activo.ingreso { background: var(--ing); color: var(--on-color); }
+  .agregar { width: 100%; margin-top: 4px; padding: 14px; border: 0; border-radius: 12px; background: var(--btn-bg); color: var(--btn-text); font-size: 16px; font-weight: 700; }
+  .agregar:active, .abono button:active { transform: translateY(1px); }
+
+  /* Movimientos: como renglones de un recibo */
+  .mov { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .mov:last-child { border-bottom: 0; }
+  .dia { text-align: center; line-height: 1; }
+  .dia strong { display: block; font-size: 22px; font-weight: 800; }
+  .dia span { font-size: 12px; color: var(--muted); }
+  .mov .info { min-width: 0; }
+  .mov .cat { font-weight: 600; }
+  .mov .nota { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mov .monto { font-weight: 700; }
+  .borrar { padding: 8px 10px; border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+  .vacio { padding: 6px 0; color: var(--muted); font-size: 15px; }
+
+  /* Deudas: el avance se ve como hilo cosido */
+  .deuda { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .deuda:last-child { border-bottom: 0; }
+  .deuda-top { display: flex; align-items: center; gap: 8px; }
+  .deuda-top .nombre { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; }
+  .deuda .nota { font-size: 14px; color: var(--muted); }
+  .barra { height: 4px; margin: 10px 0 6px; overflow: hidden; background: repeating-linear-gradient(90deg, var(--line) 0 7px, transparent 7px 12px); }
+  .barra > div { height: 100%; background: repeating-linear-gradient(90deg, var(--hilo) 0 7px, transparent 7px 12px); }
+  .progreso { font-size: 14px; color: var(--muted); }
+  .abono { display: flex; gap: 8px; margin-top: 10px; }
+  .abono input { flex: 1; margin: 0; }
+  .abono button { padding: 0 18px; border: 0; border-radius: 10px; background: var(--btn-bg); color: var(--btn-text); font-weight: 700; }
+  .pagada { color: var(--ing); font-weight: 700; }
+
+  /* Respaldo */
+  .ayuda { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .fila-btn { display: flex; gap: 8px; }
+  .sec { flex: 1; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font-weight: 600; }
+  #msg-respaldo { margin: 12px 0 0; }
+
+  /* Navegación inferior */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 480px; margin: 0 auto;
+    display: flex; background: var(--bg); border-top: 2px dashed var(--line); padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button { position: relative; flex: 1; padding: 15px 8px 13px; border: 0; background: transparent; color: var(--muted); font-size: 15px; font-weight: 600; }
+  nav button.activo { color: var(--text); font-weight: 800; }
+  nav button.activo::before { content: ""; position: absolute; top: -2px; left: 30%; right: 30%; height: 3px; border-radius: 2px; background: var(--hilo); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Bolsillo</h1>
-  <div class="mes" id="mes"></div>
-
-  <nav>
-    <button type="button" class="activo" data-vista="inicio">Inicio</button>
-    <button type="button" data-vista="deudas">Deudas</button>
-  </nav>
+  <header class="cabecera">
+    <h1 class="marca">bolsillo</h1>
+    <div class="mes" id="mes"></div>
+  </header>
 
   <div id="vista-inicio">
-
-  <section class="card">
-    <div class="saldo-label">Saldo del mes</div>
-    <div class="saldo" id="saldo">$0.00</div>
-    <div class="fila">
-      <div><div class="saldo-label">Ingresos</div><div class="ing" id="total-ing">$0.00</div></div>
-      <div><div class="saldo-label">Gastos</div><div class="gas" id="total-gas">$0.00</div></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <form id="form" autocomplete="off">
-      <div class="tipo">
-        <button type="button" class="gasto activo" data-tipo="gasto">Gasto</button>
-        <button type="button" class="ingreso" data-tipo="ingreso">Ingreso</button>
+    <section class="bolsillo" aria-label="Resumen del mes">
+      <svg class="bolsillo-forma" viewBox="0 0 300 220" aria-hidden="true">
+        <defs>
+          <pattern id="sarga" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="6" height="6" fill="#1F2A44"/>
+            <rect width="3" height="6" fill="#25335A"/>
+          </pattern>
+        </defs>
+        <path d="M0 0H300V170L150 220L0 170Z" fill="url(#sarga)"/>
+        <path class="hilo" d="M10 10H290V164L150 208L10 164Z"/>
+        <path class="hilo" d="M10 28H290"/>
+      </svg>
+      <div class="bolsillo-contenido">
+        <div class="saldo-label">Te queda este mes</div>
+        <div class="saldo" id="saldo">$0.00</div>
+        <div class="fila">
+          <div><span class="et">Entró</span><span class="ing" id="total-ing">$0.00</span></div>
+          <div><span class="et">Salió</span><span class="gas" id="total-gas">$0.00</span></div>
+        </div>
       </div>
-      <input id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Monto" required>
-      <select id="categoria"></select>
-      <input id="nota" type="text" maxlength="60" placeholder="Nota (opcional)">
-      <button class="agregar" type="submit">Agregar</button>
-    </form>
-  </section>
+    </section>
 
-  <section class="card">
-    <h2>Movimientos del mes</h2>
-    <div id="lista"></div>
-  </section>
+    <section class="seccion">
+      <h2>Nuevo movimiento</h2>
+      <form id="form" autocomplete="off">
+        <div class="tipo">
+          <button type="button" class="gasto activo" data-tipo="gasto">Gasto</button>
+          <button type="button" class="ingreso" data-tipo="ingreso">Ingreso</button>
+        </div>
+        <input id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Monto" required>
+        <select id="categoria" aria-label="Categoría"></select>
+        <input id="nota" type="text" maxlength="60" placeholder="Nota (opcional)">
+        <button class="agregar" type="submit">Guardar</button>
+      </form>
+    </section>
+
+    <section class="seccion">
+      <h2>Este mes</h2>
+      <div id="lista"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>Respaldo</h2>
+      <p class="ayuda">Guarda una copia de tus datos en un archivo, o súmalos desde otro respaldo.</p>
+      <div class="fila-btn">
+        <button type="button" class="sec" id="btn-exportar">Exportar</button>
+        <button type="button" class="sec" id="btn-importar">Importar</button>
+      </div>
+      <input id="archivo-import" type="file" accept="application/json,.json" class="oculto">
+      <p class="ayuda" id="msg-respaldo" role="status"></p>
+    </section>
   </div>
 
   <div id="vista-deudas" class="oculto">
-    <section class="card">
-      <div class="saldo-label">Total que debes</div>
+    <section class="resumen-deuda">
+      <div class="saldo-label">Debes en total</div>
       <div class="saldo gas" id="total-deuda">$0.00</div>
     </section>
 
-    <section class="card">
+    <section class="seccion">
+      <h2>Nueva deuda</h2>
       <form id="form-deuda" autocomplete="off">
         <input id="deuda-nombre" type="text" maxlength="40" placeholder="¿A quién le debes?" required>
         <input id="deuda-monto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Monto total" required>
         <input id="deuda-nota" type="text" maxlength="60" placeholder="Nota (opcional)">
-        <button class="agregar" type="submit">Agregar deuda</button>
+        <button class="agregar" type="submit">Guardar</button>
       </form>
     </section>
 
-    <section class="card">
+    <section class="seccion">
       <h2>Mis deudas</h2>
       <div id="lista-deudas"></div>
     </section>
   </div>
 </main>
+
+<nav aria-label="Secciones">
+  <button type="button" class="activo" data-vista="inicio">Inicio</button>
+  <button type="button" data-vista="deudas">Deudas</button>
+</nav>
 
 <script>
   const CATEGORIAS = {
@@ -173,14 +271,14 @@
     document.getElementById("total-gas").textContent = fmt.format(gas);
     const saldo = document.getElementById("saldo");
     saldo.textContent = fmt.format(ing - gas);
-    saldo.style.color = ing - gas < 0 ? "var(--red)" : "";
+    saldo.style.color = ing - gas < 0 ? "var(--sal-neg)" : "";
 
     const lista = document.getElementById("lista");
     lista.innerHTML = "";
     if (!delMes.length) {
       const v = document.createElement("div");
       v.className = "vacio";
-      v.textContent = "Aún no hay movimientos este mes.";
+      v.textContent = "Todavía no anotas nada este mes. Empieza con tu primer gasto o ingreso.";
       lista.appendChild(v);
       return;
     }
@@ -223,7 +321,16 @@
         pintar();
       });
 
-      fila.append(info, monto, borrar);
+      const f = new Date(m.fecha);
+      const dia = document.createElement("div");
+      dia.className = "dia";
+      const num = document.createElement("strong");
+      num.textContent = f.getDate();
+      const mesCorto = document.createElement("span");
+      mesCorto.textContent = f.toLocaleDateString("es-MX", { month: "short" }).replace(".", "");
+      dia.append(num, mesCorto);
+
+      fila.append(dia, info, monto, borrar);
       lista.appendChild(fila);
     });
   }
@@ -279,7 +386,7 @@
     if (!deudas.length) {
       const v = document.createElement("div");
       v.className = "vacio";
-      v.textContent = "No tienes deudas registradas.";
+      v.textContent = "No tienes deudas anotadas. Si le debes a alguien, agrégalo arriba.";
       lista.appendChild(v);
       return;
     }
@@ -396,6 +503,112 @@
   llenarCategorias();
   pintar();
   pintarDeudas();
+
+  /* ---------- Respaldo: exportar / importar ---------- */
+  const msgRespaldo = texto => { document.getElementById("msg-respaldo").textContent = texto; };
+
+  document.getElementById("btn-exportar").addEventListener("click", () => {
+    const datos = {
+      app: "bolsillo",
+      version: 1,
+      exportado: new Date().toISOString(),
+      movimientos,
+      deudas
+    };
+    const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bolsillo-respaldo-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    msgRespaldo("Respaldo exportado: " + movimientos.length + " movimientos y " + deudas.length + " deudas.");
+  });
+
+  const esFecha = s => typeof s === "string" && !isNaN(new Date(s));
+  const esNumero = n => typeof n === "number" && isFinite(n);
+
+  function limpiarMovimiento(m) {
+    if (!m || m.id === undefined) return null;
+    if (m.tipo !== "gasto" && m.tipo !== "ingreso") return null;
+    if (!esNumero(m.monto) || m.monto <= 0) return null;
+    if (typeof m.categoria !== "string" || !esFecha(m.fecha)) return null;
+    const limpio = {
+      id: m.id,
+      tipo: m.tipo,
+      monto: m.monto,
+      categoria: m.categoria.slice(0, 40),
+      nota: String(m.nota || "").slice(0, 60),
+      fecha: m.fecha
+    };
+    if (m.deudaId !== undefined) limpio.deudaId = m.deudaId;
+    return limpio;
+  }
+
+  function limpiarDeuda(d) {
+    if (!d || d.id === undefined) return null;
+    if (typeof d.nombre !== "string" || !d.nombre.trim()) return null;
+    if (!esNumero(d.total) || d.total <= 0) return null;
+    if (!esNumero(d.pagado) || d.pagado < 0) return null;
+    return {
+      id: d.id,
+      nombre: d.nombre.trim().slice(0, 40),
+      total: d.total,
+      pagado: Math.min(d.pagado, d.total),
+      nota: String(d.nota || "").slice(0, 60)
+    };
+  }
+
+  document.getElementById("btn-importar").addEventListener("click", () => {
+    document.getElementById("archivo-import").click();
+  });
+
+  document.getElementById("archivo-import").addEventListener("change", e => {
+    const archivo = e.target.files[0];
+    e.target.value = "";
+    if (!archivo) return;
+    if (archivo.size > 2 * 1024 * 1024) { msgRespaldo("El archivo es muy grande para ser un respaldo de Bolsillo."); return; }
+
+    const lector = new FileReader();
+    lector.onerror = () => msgRespaldo("No se pudo leer el archivo.");
+    lector.onload = () => {
+      let datos;
+      try { datos = JSON.parse(lector.result); }
+      catch (err) { msgRespaldo("Ese archivo no es un respaldo válido."); return; }
+      if (!datos || datos.app !== "bolsillo" || !Array.isArray(datos.movimientos) || !Array.isArray(datos.deudas)) {
+        msgRespaldo("Ese archivo no es un respaldo de Bolsillo.");
+        return;
+      }
+
+      // Se suman solo los registros que todavía no existen, así no se pierde ni se duplica nada.
+      const idsMov = new Set(movimientos.map(m => m.id));
+      const idsDeu = new Set(deudas.map(d => d.id));
+      let nuevosMov = 0, nuevasDeu = 0, omitidos = 0;
+
+      datos.movimientos.forEach(m => {
+        const limpio = limpiarMovimiento(m);
+        if (!limpio) { omitidos++; return; }
+        if (idsMov.has(limpio.id)) return;
+        movimientos.push(limpio); idsMov.add(limpio.id); nuevosMov++;
+      });
+      datos.deudas.forEach(d => {
+        const limpia = limpiarDeuda(d);
+        if (!limpia) { omitidos++; return; }
+        if (idsDeu.has(limpia.id)) return;
+        deudas.push(limpia); idsDeu.add(limpia.id); nuevasDeu++;
+      });
+
+      guardar();
+      guardarDeudas();
+      pintar();
+      pintarDeudas();
+      msgRespaldo("Importado: " + nuevosMov + " movimientos y " + nuevasDeu + " deudas nuevas" +
+        (omitidos ? " (" + omitidos + " registros dañados se omitieron)." : "."));
+    };
+    lector.readAsText(archivo);
+  });
 
   /* ---------- PWA: funcionar sin internet ---------- */
   if ("serviceWorker" in navigator) {
