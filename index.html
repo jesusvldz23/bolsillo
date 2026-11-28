@@ -8,28 +8,28 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1F2A44">
+<meta name="theme-color" content="#46521F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bolsillo">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 
-  /* Bolsillo: mezclilla (denim), hilo amarillo y papel frío.
+  /* Bolsillo: verde olivo, hilo amarillo y papel verdoso.
      La única pieza "llamativa" es el bolsillo del saldo; todo lo demás se queda quieto. */
   :root {
-    --bg: #ECEEF2; --text: #172036; --muted: #5C6682; --line: #C8CEDC;
-    --campo: #E1E5EE; --hilo: #D9A400;
-    --ing: #17794B; --gas: #B83A2A; --on-color: #ffffff;
-    --btn-bg: #1F2A44; --btn-text: #F6F1DC;
-    --sal-neg: #FFA08C;
+    --bg: #E9EBE2; --text: #1C2214; --muted: #5D664C; --line: #C7CDB6;
+    --campo: #DDE1D0; --hilo: #A87F00;
+    --ing: #4A6A1C; --gas: #B83A2A; --on-color: #ffffff;
+    --btn-bg: #4B5A22; --btn-text: #F4F1E2;
+    --sal-neg: #FFB09E;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0E1525; --text: #EEF0F6; --muted: #98A2BC; --line: #29334F;
-      --campo: #172038; --hilo: #F0BE2D;
-      --ing: #62D49B; --gas: #FF8F7A; --on-color: #0B1020;
-      --btn-bg: #F0BE2D; --btn-text: #16110A;
+      --bg: #12160D; --text: #ECEFE0; --muted: #A2AB8C; --line: #2A3220;
+      --campo: #1B2214; --hilo: #E8C547;
+      --ing: #B9D46B; --gas: #FF9A85; --on-color: #10140A;
+      --btn-bg: #B3C260; --btn-text: #12160D;
     }
   }
 
@@ -55,22 +55,23 @@
   /* El bolsillo (saldo del mes) */
   .bolsillo { position: relative; aspect-ratio: 300 / 220; }
   .bolsillo-forma { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .hilo { fill: none; stroke: #F0BE2D; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+  .hilo { fill: none; stroke: #E8C547; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
   .bolsillo-contenido {
     position: absolute; left: 9%; right: 9%; top: 17%; bottom: 26%;
-    display: flex; flex-direction: column; justify-content: space-between; color: #F4F1E6;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; color: #F4F1E2;
   }
-  .bolsillo .saldo-label, .bolsillo .et { color: #BAC4DF; }
-  .bolsillo .fila { display: flex; gap: 28px; }
+  .bolsillo .saldo-label, .bolsillo .et { color: #CBD4A8; }
+  .bolsillo .fila { display: flex; justify-content: center; gap: 36px; }
   .bolsillo .et { display: block; font-size: 13px; }
-  .bolsillo .ing { color: #8EE0B0; font-weight: 700; }
-  .bolsillo .gas { color: #FFA08C; font-weight: 700; }
+  .bolsillo .ing { color: #C9E58F; font-weight: 700; }
+  .bolsillo .gas { color: #FFB09E; font-weight: 700; }
 
   .saldo-label { color: var(--muted); font-size: 14px; }
   .saldo { margin: 0; font-size: clamp(36px, 12vw, 56px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
   .ing { color: var(--ing); font-weight: 600; }
   .gas { color: var(--gas); font-weight: 600; }
-  .resumen-deuda { padding: 4px 0 2px; }
+  .resumen-deuda { padding: 4px 0 2px; text-align: center; }
   .resumen-deuda .saldo { margin-top: 6px; }
 
   /* Secciones separadas por una costura */
@@ -147,8 +148,8 @@
       <svg class="bolsillo-forma" viewBox="0 0 300 220" aria-hidden="true">
         <defs>
           <pattern id="sarga" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <rect width="6" height="6" fill="#1F2A44"/>
-            <rect width="3" height="6" fill="#25335A"/>
+            <rect width="6" height="6" fill="#46521F"/>
+            <rect width="3" height="6" fill="#4E5B24"/>
           </pattern>
         </defs>
         <path d="M0 0H300V170L150 220L0 170Z" fill="url(#sarga)"/>
@@ -227,8 +228,10 @@
 <script>
   const CATEGORIAS = {
     gasto: ["Comida", "Transporte", "Escuela", "Diversión", "Servicios", "Otros"],
-    ingreso: ["Sueldo / mesada", "Extra", "Otros"]
+    ingreso: ["Sueldo", "Extra", "Otros"]
   };
+  // Nombre anterior de la categoría; se actualiza en datos viejos y en respaldos importados.
+  function nombreCategoria(c) { return c === "Sueldo / mesada" ? "Sueldo" : c; }
   const CLAVE = "bolsillo.movimientos";
   const fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 
@@ -236,8 +239,11 @@
   let movimientos = cargar();
 
   function cargar() {
-    try { return JSON.parse(localStorage.getItem(CLAVE)) || []; }
-    catch (e) { return []; }
+    try {
+      const lista = JSON.parse(localStorage.getItem(CLAVE)) || [];
+      lista.forEach(m => { m.categoria = nombreCategoria(m.categoria); });
+      return lista;
+    } catch (e) { return []; }
   }
   function guardar() {
     try { localStorage.setItem(CLAVE, JSON.stringify(movimientos)); }
@@ -539,7 +545,7 @@
       id: m.id,
       tipo: m.tipo,
       monto: m.monto,
-      categoria: m.categoria.slice(0, 40),
+      categoria: nombreCategoria(m.categoria).slice(0, 40),
       nota: String(m.nota || "").slice(0, 60),
       fecha: m.fecha
     };
