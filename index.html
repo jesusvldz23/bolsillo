@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3E4F1B">
+<meta name="theme-color" content="#EDEEE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13130D" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bolsillo">
 <link rel="icon" href="icon-192.png">
@@ -24,14 +25,20 @@
     --campo: #E2E5D6; --hilo: #9E7B0B;
     --ing: #4A6521; --gas: #A14E2B; --on-color: #FAFBF3;
     --btn-bg: #435420; --btn-text: #F2F4E1;
+    --gas-bg: #A14E2B; --ing-bg: #4A6521;
     --sal-neg: #FCB997;
+    color-scheme: light;
   }
+  /* Modo oscuro: fondo casi neutro con un toque cálido, y botones en tonos medios con texto claro
+     (los pasteles brillantes deslumbraban sobre fondo oscuro, sobre todo en pantallas OLED). */
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #14180D; --text: #E8E9DA; --muted: #A2A989; --line: #2F3623;
-      --campo: #1D2314; --hilo: #EBC751;
-      --ing: #B5D679; --gas: #E99B78; --on-color: #0F1407;
-      --btn-bg: #B1CA74; --btn-text: #131809;
+      --bg: #13130D; --text: #E7E7DB; --muted: #A3A58F; --line: #303224;
+      --campo: #1E1F15; --hilo: #E2BF5B;
+      --ing: #ABC77B; --gas: #DC9677; --on-color: #F7F8EC;
+      --btn-bg: #556D28; --btn-text: #F7F8EC;
+      --gas-bg: #984929; --ing-bg: #556D28;
+      color-scheme: dark;
     }
   }
 
@@ -90,8 +97,8 @@
   input:focus-visible, select:focus-visible { outline: none; border-bottom-color: var(--hilo); box-shadow: 0 2px 0 var(--hilo); }
   .tipo { display: flex; margin-bottom: 12px; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
   .tipo button { flex: 1; padding: 11px; border: 0; background: transparent; color: var(--text); font-weight: 600; }
-  .tipo button.activo.gasto { background: var(--gas); color: var(--on-color); }
-  .tipo button.activo.ingreso { background: var(--ing); color: var(--on-color); }
+  .tipo button.activo.gasto { background: var(--gas-bg); color: var(--on-color); }
+  .tipo button.activo.ingreso { background: var(--ing-bg); color: var(--on-color); }
   .agregar { width: 100%; margin-top: 4px; padding: 14px; border: 0; border-radius: 12px; background: var(--btn-bg); color: var(--btn-text); font-size: 16px; font-weight: 700; }
   .agregar:active, .abono button:active { transform: translateY(1px); }
 
