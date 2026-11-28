@@ -290,17 +290,21 @@
     const nombreMes = fechaMes.toLocaleDateString("es-MX", { month: "long" });
     const sufijoAnio = fechaMes.getFullYear() !== new Date().getFullYear() ? " de " + fechaMes.getFullYear() : "";
 
-    // Se puede navegar desde el mes más antiguo con datos hasta el más reciente (o el actual).
+    // Hacia atrás: hasta el mes más antiguo con datos. Hacia adelante: hasta 12 meses, para ver cómo
+    // llegaría tu dinero a los meses que vienen.
+    const futuro = mesVista > mesDeHoy();
     const claves = movimientos.map(m => claveMes(m.fecha));
     const primero = Math.min(mesDeHoy(), ...claves);
-    const ultimo = Math.max(mesDeHoy(), ...claves);
+    const ultimo = Math.max(mesDeHoy() + 12, ...claves);
     document.getElementById("mes").textContent =
       fechaMes.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
     document.getElementById("mes-ant").disabled = mesVista <= primero;
     document.getElementById("mes-sig").disabled = mesVista >= ultimo;
 
     document.getElementById("saldo-label").textContent =
-      actual ? "Te queda este mes" : "Te quedó en " + nombreMes + sufijoAnio;
+      actual ? "Te queda este mes"
+        : futuro ? "Te quedará en " + nombreMes + sufijoAnio
+        : "Te quedó en " + nombreMes + sufijoAnio;
     document.getElementById("titulo-lista").textContent =
       actual ? "Este mes" : "Movimientos de " + nombreMes + sufijoAnio;
     // Solo se agregan movimientos en el mes actual; los anteriores se consultan.
@@ -339,7 +343,7 @@
       v.className = "vacio";
       v.textContent = actual
         ? "Todavía no anotas nada este mes. Empieza con tu primer gasto o ingreso."
-        : "No hay movimientos en " + nombreMes + sufijoAnio + ".";
+        : (futuro ? "Aún no hay movimientos en " : "No hay movimientos en ") + nombreMes + sufijoAnio + ".";
       lista.appendChild(v);
       return;
     }
