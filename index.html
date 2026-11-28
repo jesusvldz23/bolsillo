@@ -8,28 +8,30 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#46521F">
+<meta name="theme-color" content="#3E4F1B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bolsillo">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 
-  /* Bolsillo: verde olivo, hilo amarillo y papel verdoso.
-     La única pieza "llamativa" es el bolsillo del saldo; todo lo demás se queda quieto. */
+  /* Bolsillo: paleta análoga de tierra, calculada en OKLCH.
+     Olivo (marca) + ocre (hilo, su vecino cálido) + terracota (gastos).
+     Los neutros son el mismo olivo con muy poco croma, y todos los acentos comparten croma moderado
+     para que ninguno compita. La única pieza llamativa es el bolsillo del saldo. */
   :root {
-    --bg: #E9EBE2; --text: #1C2214; --muted: #5D664C; --line: #C7CDB6;
-    --campo: #DDE1D0; --hilo: #A87F00;
-    --ing: #4A6A1C; --gas: #B83A2A; --on-color: #ffffff;
-    --btn-bg: #4B5A22; --btn-text: #F4F1E2;
-    --sal-neg: #FFB09E;
+    --bg: #EDEEE3; --text: #1E2511; --muted: #5D6448; --line: #C8CBB8;
+    --campo: #E2E5D6; --hilo: #9E7B0B;
+    --ing: #4A6521; --gas: #A14E2B; --on-color: #FAFBF3;
+    --btn-bg: #435420; --btn-text: #F2F4E1;
+    --sal-neg: #FCB997;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #12160D; --text: #ECEFE0; --muted: #A2AB8C; --line: #2A3220;
-      --campo: #1B2214; --hilo: #E8C547;
-      --ing: #B9D46B; --gas: #FF9A85; --on-color: #10140A;
-      --btn-bg: #B3C260; --btn-text: #12160D;
+      --bg: #14180D; --text: #E8E9DA; --muted: #A2A989; --line: #2F3623;
+      --campo: #1D2314; --hilo: #EBC751;
+      --ing: #B5D679; --gas: #E99B78; --on-color: #0F1407;
+      --btn-bg: #B1CA74; --btn-text: #131809;
     }
   }
 
@@ -55,17 +57,17 @@
   /* El bolsillo (saldo del mes) */
   .bolsillo { position: relative; aspect-ratio: 300 / 220; }
   .bolsillo-forma { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .hilo { fill: none; stroke: #E8C547; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+  .hilo { fill: none; stroke: #F0CA4E; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
   .bolsillo-contenido {
     position: absolute; left: 9%; right: 9%; top: 17%; bottom: 26%;
     display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-    text-align: center; color: #F4F1E2;
+    text-align: center; color: #F2F4E3;
   }
-  .bolsillo .saldo-label, .bolsillo .et { color: #CBD4A8; }
+  .bolsillo .saldo-label, .bolsillo .et { color: #C4CDA5; }
   .bolsillo .fila { display: flex; justify-content: center; gap: 36px; }
   .bolsillo .et { display: block; font-size: 13px; }
-  .bolsillo .ing { color: #C9E58F; font-weight: 700; }
-  .bolsillo .gas { color: #FFB09E; font-weight: 700; }
+  .bolsillo .ing { color: #CBED8F; font-weight: 700; }
+  .bolsillo .gas { color: #FDB996; font-weight: 700; }
 
   .saldo-label { color: var(--muted); font-size: 14px; }
   .saldo { margin: 0; font-size: clamp(36px, 12vw, 56px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
@@ -148,8 +150,8 @@
       <svg class="bolsillo-forma" viewBox="0 0 300 220" aria-hidden="true">
         <defs>
           <pattern id="sarga" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <rect width="6" height="6" fill="#46521F"/>
-            <rect width="3" height="6" fill="#4E5B24"/>
+            <rect width="6" height="6" fill="#3E4F1B"/>
+            <rect width="3" height="6" fill="#44561F"/>
           </pattern>
         </defs>
         <path d="M0 0H300V170L150 220L0 170Z" fill="url(#sarga)"/>

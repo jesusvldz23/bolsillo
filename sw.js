@@ -1,6 +1,6 @@
 // Service worker de Bolsillo: guarda la app en el celular para que abra sin internet.
 // Si cambias archivos de la app, sube el número de versión para forzar la actualización.
-const VERSION = "bolsillo-v3";
+const VERSION = "bolsillo-v4";
 const ARCHIVOS = [
   "./",
   "./index.html",
